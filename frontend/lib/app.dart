@@ -1,5 +1,5 @@
 import 'package:ecommerce_payment_app/core/theme/app_theme.dart';
-import 'package:ecommerce_payment_app/features/shell/presentation/home_screen.dart';
+import 'package:ecommerce_payment_app/features/authentication/presentation/screens/auth_gate.dart';
 import 'package:flutter/material.dart';
 
 class CommerceApp extends StatelessWidget {
@@ -10,7 +10,8 @@ class CommerceApp extends StatelessWidget {
     return MaterialApp(
       title: 'E-Commerce Payments',
       theme: buildAppTheme(),
-      home: const HomeScreen(),
+      debugShowCheckedModeBanner: false,
+      home: const AuthGate(),
     );
   }
 }

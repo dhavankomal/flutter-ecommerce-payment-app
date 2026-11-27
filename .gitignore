@@ -59,3 +59,12 @@ Thumbs.db
 
 # Logs
 *.log
+
+
+# Local secrets and Firebase Admin credentials
+.env
+.env.*
+!.env.example
+**/serviceAccount*.json
+**/*service-account*.json
+**/firebase-adminsdk*.json

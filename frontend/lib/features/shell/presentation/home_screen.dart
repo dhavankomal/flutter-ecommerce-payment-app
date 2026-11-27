@@ -1,4 +1,8 @@
 
+import 'package:ecommerce_payment_app/core/theme/app_colors.dart';
+import 'package:ecommerce_payment_app/core/theme/app_radius.dart';
+import 'package:ecommerce_payment_app/core/theme/app_spacing.dart';
+import 'package:ecommerce_payment_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:ecommerce_payment_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_payment_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecommerce_payment_app/features/products/domain/entities/product.dart';
@@ -59,7 +63,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return filtered;
   }
+Future<void> _showLogoutDialog() async {
+  final shouldLogout = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Logout'),
+        content: const Text(
+          'Are you sure you want to logout?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.brand,
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
+      );
+    },
+  );
 
+  if (shouldLogout == true && mounted) {
+    await ref.read(authControllerProvider.notifier).signOut();
+  }
+}
   @override
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(productsProvider);
@@ -73,6 +110,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: _showLogoutDialog,
+          ),
           Badge(
             label: Text('$cartCount'),
             isLabelVisible: cartCount > 0,
@@ -130,10 +172,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           final filteredProducts = _filterProducts(products);
 
           return RefreshIndicator(
-            onRefresh: () async {
-              await ref.refresh(productsProvider.future);
-            },
-            child: LayoutBuilder(
+   onRefresh: () async {
+  ref.invalidate(productsProvider);
+  await ref.read(productsProvider.future);
+},         child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
 
@@ -149,7 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     constraints: const BoxConstraints(maxWidth: 1100),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.all(width >= 700 ? 28 : 16),
+                      padding: EdgeInsets.all(width >= 700 ? AppSpacing.xxxl : AppSpacing.lg),
                       children: [
                         Text(
                           'Find your favourite products',
@@ -185,7 +227,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             filled: true,
                             fillColor: colors.surfaceContainerHighest,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -194,10 +236,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                         // Promotional banner
                         Container(
-                          padding: const EdgeInsets.all(22),
+                          padding: const EdgeInsets.all(AppSpacing.xxl),
                           decoration: BoxDecoration(
                             color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppRadius.xl),
                           ),
                           child: Row(
                             children: [
@@ -249,26 +291,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(height: 12),
 
-                        SizedBox(
-                          height: 42,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: categories.map((category) {
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 10),
-                                child: ChoiceChip(
-                                  label: Text(category),
-                                  selected: selectedCategory == category,
-                                  onSelected: (_) {
-                                    setState(() {
-                                      selectedCategory = category;
-                                    });
-                                  },
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
+                       SizedBox(
+  height: 42,
+  child: ListView(
+    scrollDirection: Axis.horizontal,
+    children: categories.map((category) {
+      final isSelected = selectedCategory == category;
+
+      return Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: ChoiceChip(
+          label: Text(category),
+          selected: isSelected,
+          onSelected: (_) {
+            setState(() {
+              selectedCategory = category;
+            });
+          },
+          backgroundColor: AppColors.white,
+          selectedColor: AppColors.brand,
+          labelStyle: TextStyle(
+            color: isSelected
+                ? AppColors.white
+                : AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+          side: BorderSide(
+            color: isSelected
+                ? AppColors.brand
+                : AppColors.border,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          showCheckmark: false,
+        ),
+      );
+    }).toList(),
+  ),
+),
                         const SizedBox(height: 24),
 
                         // Product heading and sorting
@@ -382,7 +443,7 @@ class ProductCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       elevation: 1,
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -390,7 +451,7 @@ class ProductCard extends ConsumerWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   child: Image.network(
                     product.imageUrl,
                     fit: BoxFit.cover,
